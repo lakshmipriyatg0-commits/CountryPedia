@@ -1,0 +1,110 @@
+<div class="country-wrapper">
+  <div class="country-hero">
+    <div class="container text-center">
+      <h1 class="hero-title">CountryPedia</h1>
+      <p class="hero-subtitle">Explore every country in the world</p>
+      <div class="search-box">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Search country..."
+          [(ngModel)]="searchQuery"
+          (input)="filterCountries()">
+      </div>
+      <div class="region-tabs mt-3">
+        <button
+          *ngFor="let r of regions"
+          class="tab-btn"
+          [class.active]="activeRegion === r.key"
+          (click)="setRegion(r.key)">
+          {{ r.label }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container py-4">
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-light" role="status"></div>
+      <p class="mt-3 text-light">Loading countries...</p>
+    </div>
+
+    <div *ngIf="error && !loading" class="alert alert-danger text-center">{{ error }}</div>
+
+    <ng-container *ngIf="!loading && !error">
+      <div *ngIf="selected" class="selected-card">
+        <button class="close-btn" (click)="closeCountry()">← Back to countries</button>
+        <div class="row g-4 mt-2">
+          <div class="col-md-5">
+            <img [src]="selected.flags.png" [alt]="selected.flags.alt || selected.name.common" class="selected-flag">
+          </div>
+          <div class="col-md-7">
+            <h2 class="selected-name">{{ selected.name.common }}</h2>
+            <p class="selected-official">{{ selected.name.official }}</p>
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="info-label">Capital</span>
+                <span class="info-value">{{ selected.capital[0] || 'N/A' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Region</span>
+                <span class="info-value">{{ selected.region }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Subregion</span>
+                <span class="info-value">{{ selected.subregion || 'N/A' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Population</span>
+                <span class="info-value">{{ formatPopulation(selected.population) }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Area</span>
+                <span class="info-value">{{ formatArea(selected.area) }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Languages</span>
+                <span class="info-value">{{ getLanguages(selected.languages) }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Currencies</span>
+                <span class="info-value">{{ getCurrencies(selected.currencies) }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Timezone</span>
+                <span class="info-value">{{ selected.timezones[0] || 'N/A' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Continent</span>
+                <span class="info-value">{{ selected.continents[0] || 'N/A' }}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Independent</span>
+                <span class="info-value">{{ selected.independent ? 'Yes' : 'No' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!selected">
+        <p class="result-count">Showing {{ filtered.length }} countries</p>
+        <div class="countries-grid">
+          <div class="country-card" *ngFor="let country of filtered" (click)="openCountry(country)">
+            <img [src]="country.flags.png" [alt]="country.name.common" class="country-flag">
+            <div class="country-body">
+              <h6 class="country-name">{{ country.name.common }}</h6>
+              <p class="country-capital">🏛 {{ country.capital[0] || 'N/A' }}</p>
+              <p class="country-region">🌍 {{ country.region }}</p>
+              <p class="country-pop">👥 {{ formatPopulation(country.population) }}</p>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="filtered.length === 0" class="text-center py-5">
+          <p class="text-light opacity-50">No countries found for "{{ searchQuery }}"</p>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>
